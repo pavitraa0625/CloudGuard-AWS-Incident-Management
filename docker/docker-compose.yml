@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  ai-service:
+    build:
+      context: ../ai-microservice
+      dockerfile: Dockerfile
+    container_name: smartnotify-ai-service
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - AWS_REGION=ap-south-1
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+    networks:
+      - smartnotify-net
+    restart: unless-stopped
+
+  frontend:
+    image: node:18-alpine
+    container_name: smartnotify-frontend
+    working_dir: /app
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+    command: sh -c "npm install && npm start"
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:4000
+      - REACT_APP_AI_SERVICE_URL=http://localhost:8000
+      - REACT_APP_USER_POOL_ID=${COGNITO_USER_POOL_ID}
+      - REACT_APP_USER_POOL_CLIENT_ID=${COGNITO_CLIENT_ID}
+      - REACT_APP_AWS_REGION=ap-south-1
+    networks:
+      - smartnotify-net
+    depends_on:
+      - ai-service
+
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: smartnotify-dynamodb
+    ports:
+      - "8001:8000"
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    networks:
+      - smartnotify-net
+
+  dynamodb-admin:
+    image: aaronshaf/dynamodb-admin:latest
+    container_name: smartnotify-db-admin
+    ports:
+      - "8002:8001"
+    environment:
+      - DYNAMO_ENDPOINT=http://dynamodb-local:8000
+    networks:
+      - smartnotify-net
+    depends_on:
+      - dynamodb-local
+
+networks:
+  smartnotify-net:
+    driver: bridge

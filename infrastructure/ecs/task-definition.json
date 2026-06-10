@@ -1,0 +1,39 @@
+{
+  "family": "smartnotify-ai-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/SmartNotifyECSExecutionRole",
+  "taskRoleArn":      "arn:aws:iam::ACCOUNT_ID:role/SmartNotifyECSTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "smartnotify-ai-service",
+      "image": "ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/smartnotify-ai:latest",
+      "essential": true,
+      "portMappings": [{ "containerPort": 8000, "protocol": "tcp" }],
+      "environment": [
+        { "name": "ENVIRONMENT",              "value": "production"           },
+        { "name": "AWS_REGION",               "value": "ap-south-1"          },
+        { "name": "DYNAMODB_TABLE_WELLNESS",   "value": "smartnotify-wellness"  },
+        { "name": "DYNAMODB_TABLE_REMINDERS",  "value": "smartnotify-reminders" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group":         "/ecs/smartnotify-ai-service",
+          "awslogs-region":        "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command":     ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1"],
+        "interval":    30,
+        "timeout":     10,
+        "retries":     3,
+        "startPeriod": 60
+      },
+      "stopTimeout": 30
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { 
+    background-color: #020617; 
+    background-image: radial-gradient(circle at 50% 0%, rgba(30, 58, 138, 0.15), transparent 70%), 
+                      linear-gradient(to bottom, rgba(15, 23, 42, 0) 0%, #020617 100%);
+    color: #f8fafc; 
+    font-family: "Inter", sans-serif; 
+    -webkit-font-smoothing: antialiased; 
+    min-height: 100vh;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; filter: invert(1); }
+}
+
+@layer utilities {
+  .font-display { font-family: "Inter", sans-serif; letter-spacing: -0.015em; }
+  .font-mono    { font-family: "JetBrains Mono", monospace; }
+  .glass-card   { 
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(51, 65, 85, 0.4); 
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+}

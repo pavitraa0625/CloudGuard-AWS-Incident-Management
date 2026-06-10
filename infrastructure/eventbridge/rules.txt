@@ -1,0 +1,33 @@
+# SmartNotify AI - EventBridge Rules
+
+# RULE 1: Daily Wellness Summary at 11 PM IST (17:30 UTC)
+Name: smartnotify-daily-wellness
+ScheduleExpression: cron(30 17 * * ? *)
+Target: smartnotify-wellness Lambda
+Input: {"source":"eventbridge","action":"daily-summary"}
+
+# RULE 2: Weekly Analytics Report - Sunday 8 PM IST (14:30 UTC)
+Name: smartnotify-weekly-analytics
+ScheduleExpression: cron(30 14 ? * SUN *)
+Target: smartnotify-analytics Lambda
+Input: {"source":"eventbridge","action":"weekly-report"}
+
+# RULE 3: Missed Reminder Cleanup - Midnight IST (18:30 UTC)
+Name: smartnotify-missed-cleanup
+ScheduleExpression: cron(30 18 * * ? *)
+Target: smartnotify-reminders Lambda
+Input: {"source":"eventbridge","action":"cleanup-missed"}
+
+# RULE 4: Per-Reminder Rules (created dynamically by reminders Lambda)
+# Name pattern:  smartnotify-rem-{reminderId}
+# Schedule:      cron(minute hour day month ? year)
+# Target:        smartnotify-notifications Lambda
+# Input:         {"source":"eventbridge","reminderId":"...","userId":"...","title":"..."}
+
+# CLI to grant EventBridge permission to invoke Lambda:
+# aws lambda add-permission \
+#   --function-name smartnotify-notifications \
+#   --statement-id AllowEventBridgeInvoke \
+#   --action lambda:InvokeFunction \
+#   --principal events.amazonaws.com \
+#   --source-arn "arn:aws:events:ap-south-1:ACCOUNT_ID:rule/smartnotify-*"

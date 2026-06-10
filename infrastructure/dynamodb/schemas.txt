@@ -1,0 +1,95 @@
+# SmartNotify AI - DynamoDB Table Schemas
+# All tables use PAY_PER_REQUEST billing mode
+
+# TABLE 1: smartnotify-users
+# PK: userId (S)
+{
+  "TableName": "smartnotify-users",
+  "AttributeDefinitions": [
+    { "AttributeName": "userId", "AttributeType": "S" },
+    { "AttributeName": "email",  "AttributeType": "S" }
+  ],
+  "KeySchema": [{ "AttributeName": "userId", "KeyType": "HASH" }],
+  "GlobalSecondaryIndexes": [{
+    "IndexName": "email-index",
+    "KeySchema": [{ "AttributeName": "email", "KeyType": "HASH" }],
+    "Projection": { "ProjectionType": "ALL" }
+  }],
+  "BillingMode": "PAY_PER_REQUEST"
+}
+
+# TABLE 2: smartnotify-reminders
+# PK: userId (S)  SK: reminderId (S)
+{
+  "TableName": "smartnotify-reminders",
+  "AttributeDefinitions": [
+    { "AttributeName": "userId",        "AttributeType": "S" },
+    { "AttributeName": "reminderId",    "AttributeType": "S" },
+    { "AttributeName": "scheduledTime", "AttributeType": "S" }
+  ],
+  "KeySchema": [
+    { "AttributeName": "userId",     "KeyType": "HASH"  },
+    { "AttributeName": "reminderId", "KeyType": "RANGE" }
+  ],
+  "GlobalSecondaryIndexes": [{
+    "IndexName": "userId-scheduledTime-index",
+    "KeySchema": [
+      { "AttributeName": "userId",        "KeyType": "HASH"  },
+      { "AttributeName": "scheduledTime", "KeyType": "RANGE" }
+    ],
+    "Projection": { "ProjectionType": "ALL" }
+  }],
+  "BillingMode": "PAY_PER_REQUEST"
+}
+
+# TABLE 3: smartnotify-wellness
+# PK: userId (S)  SK: date (S, YYYY-MM-DD)
+{
+  "TableName": "smartnotify-wellness",
+  "AttributeDefinitions": [
+    { "AttributeName": "userId", "AttributeType": "S" },
+    { "AttributeName": "date",   "AttributeType": "S" }
+  ],
+  "KeySchema": [
+    { "AttributeName": "userId", "KeyType": "HASH"  },
+    { "AttributeName": "date",   "KeyType": "RANGE" }
+  ],
+  "BillingMode": "PAY_PER_REQUEST"
+}
+
+# TABLE 4: smartnotify-analytics
+# PK: userId (S)  SK: weekStart (S, YYYY-MM-DD)
+{
+  "TableName": "smartnotify-analytics",
+  "AttributeDefinitions": [
+    { "AttributeName": "userId",    "AttributeType": "S" },
+    { "AttributeName": "weekStart", "AttributeType": "S" }
+  ],
+  "KeySchema": [
+    { "AttributeName": "userId",    "KeyType": "HASH"  },
+    { "AttributeName": "weekStart", "KeyType": "RANGE" }
+  ],
+  "BillingMode": "PAY_PER_REQUEST"
+}
+
+# TABLE 5: smartnotify-notifications
+# PK: notificationId (S)  TTL: ttl (30 days)
+{
+  "TableName": "smartnotify-notifications",
+  "AttributeDefinitions": [
+    { "AttributeName": "notificationId", "AttributeType": "S" },
+    { "AttributeName": "userId",         "AttributeType": "S" }
+  ],
+  "KeySchema": [{ "AttributeName": "notificationId", "KeyType": "HASH" }],
+  "GlobalSecondaryIndexes": [{
+    "IndexName": "userId-index",
+    "KeySchema": [{ "AttributeName": "userId", "KeyType": "HASH" }],
+    "Projection": { "ProjectionType": "ALL" }
+  }],
+  "BillingMode": "PAY_PER_REQUEST",
+  "TimeToLiveSpecification": { "AttributeName": "ttl", "Enabled": true }
+}
+
+# CLI Commands to create all tables:
+# aws dynamodb create-table --cli-input-json file://table1.json --region ap-south-1
+# aws dynamodb wait table-exists --table-name smartnotify-users --region ap-south-1
